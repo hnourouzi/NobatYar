@@ -16,7 +16,8 @@ class CustomerService
      */
     public function findOrCreate(string $name, string $phone): Customer
     {
-        //
+        $custumer = Customer::firstOrCreate(['phone' => $phone], ['name' => $name]);
+        return $custumer;
     }
 
     /**
@@ -24,7 +25,15 @@ class CustomerService
      */
     public function update(Customer $customer, CustomerData $data): Customer
     {
-        //
+        $customerData = [
+            'name'  => $data->name,
+            'phone' => $data->phone
+        ];
+
+        $customer->updated($customerData);
+        $customer->refresh();
+
+        return $customer;
     }
 
     /**
@@ -32,7 +41,8 @@ class CustomerService
      */
     public function getWithAppointments(Customer $customer): Customer
     {
-        //
+        $customer->load('appointments');
+        return $customer;
     }
 
     /**
@@ -42,6 +52,8 @@ class CustomerService
      */
     public function search(string $query): Collection
     {
-        //
+        return Customer::where('name', 'like', "%$query%")
+            ->orWhere('phone', 'like', "%$query%")
+            ->get();
     }
 }
