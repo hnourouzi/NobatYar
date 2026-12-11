@@ -43,6 +43,6 @@ class Customer extends Model
      */
     public function latestAppointment(): HasOne
     {
-        //
+        return $this->hasOne(Appointment::class)->latestOfMany();
     }
 }
