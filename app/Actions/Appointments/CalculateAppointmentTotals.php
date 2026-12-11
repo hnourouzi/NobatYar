@@ -2,8 +2,11 @@
 
 namespace App\Actions\Appointments;
 
+use Illuminate\Support\Facades\DB;
+
 /**
  * Aggregate price and duration for a set of service IDs.
+ * 
  */
 class CalculateAppointmentTotals
 {
@@ -15,6 +18,19 @@ class CalculateAppointmentTotals
      */
     public function handle(array $serviceIds): array
     {
-        //
+        if (empty($serviceIds)) {
+            return [
+                'price' => 0,
+                'duration' => 0,
+            ];
+        }
+        return [
+            'price' => DB::table('services')
+                ->whereIn('id', $serviceIds)
+                ->sum('price'),
+            'duration' => DB::table('services')
+                ->whereIn('id', $serviceIds)
+                ->sum('duration'),
+        ];
     }
 }
