@@ -93,7 +93,7 @@ class Appointment extends Model
      */
     public function scopeUpcoming(Builder $query): Builder
     {
-        //
+        return $query->where('appointment_date', '>=', now());
     }
 
     /**
@@ -104,7 +104,7 @@ class Appointment extends Model
      */
     public function scopeToday(Builder $query): Builder
     {
-        //
+        return $query->whereDate('appointment_date', now());
     }
 
     /**
@@ -115,7 +115,7 @@ class Appointment extends Model
      */
     public function scopeByStatus(Builder $query, AppointmentStatus $status): Builder
     {
-        //
+        return $query->where('status', $status->value);
     }
 
     /**
