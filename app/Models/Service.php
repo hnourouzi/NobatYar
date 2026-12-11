@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\ServiceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -49,6 +50,17 @@ class Service extends Model
     public function appointmentServices(): HasMany
     {
         return $this->hasMany(AppointmentService::class);
+    }
+
+    /**
+     * Scope a query to active services only.
+     *
+     * @param  Builder<Service>  $query
+     * @return Builder<Service>
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        //
     }
 
     /**

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -17,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, Appointment> $appointments
+ * @property-read Appointment|null $latestAppointment
  */
 #[Fillable(['name', 'phone'])]
 class Customer extends Model
@@ -32,5 +34,15 @@ class Customer extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    /**
+     * Get the customer's most recent appointment.
+     *
+     * @return HasOne<Appointment, $this>
+     */
+    public function latestAppointment(): HasOne
+    {
+        //
     }
 }

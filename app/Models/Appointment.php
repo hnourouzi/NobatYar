@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AppointmentStatus;
 use Database\Factories\AppointmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -82,6 +83,39 @@ class Appointment extends Model
     public function appointmentServices(): HasMany
     {
         return $this->hasMany(AppointmentService::class);
+    }
+
+    /**
+     * Scope a query to upcoming appointments.
+     *
+     * @param  Builder<Appointment>  $query
+     * @return Builder<Appointment>
+     */
+    public function scopeUpcoming(Builder $query): Builder
+    {
+        //
+    }
+
+    /**
+     * Scope a query to appointments scheduled for today.
+     *
+     * @param  Builder<Appointment>  $query
+     * @return Builder<Appointment>
+     */
+    public function scopeToday(Builder $query): Builder
+    {
+        //
+    }
+
+    /**
+     * Scope a query to appointments with a given status.
+     *
+     * @param  Builder<Appointment>  $query
+     * @return Builder<Appointment>
+     */
+    public function scopeByStatus(Builder $query, AppointmentStatus $status): Builder
+    {
+        //
     }
 
     /**
