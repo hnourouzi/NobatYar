@@ -20,6 +20,9 @@ final class CustomerData
      */
     public static function from(array $data): self
     {
-        //
+        return new self(
+            name    : $data['name'],
+            phone   : $data['phone'],
+        );
     }
 }

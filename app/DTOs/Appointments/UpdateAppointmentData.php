@@ -13,10 +13,10 @@ final class UpdateAppointmentData
      * @param  array<int>|null  $serviceIds
      */
     public function __construct(
-        public ?string $appointmentDate = null,
-        public ?string $startTime = null,
-        public ?array $serviceIds = null,
-        public ?string $notes = null,
+        public ?string            $appointmentDate = null,
+        public ?string            $startTime = null,
+        public ?array             $serviceIds = null,
+        public ?string            $notes = null,
         public ?AppointmentStatus $status = null,
     ) {}
 
@@ -28,6 +28,12 @@ final class UpdateAppointmentData
      */
     public static function from(array $data): self
     {
-        //
+        return new self(
+            appointmentDate  : $data['appointment_date'],
+            startTime        : $data['start_time'],
+            serviceIds       : $data['service_ids'],
+            notes            : $data['notes'],
+            status           : $data['status'] ? AppointmentStatus::from($data['status']) : null,
+        );
     }
 }

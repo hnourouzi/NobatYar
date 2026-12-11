@@ -11,10 +11,10 @@ final class BookAppointmentData
      * @param  array<int>  $serviceIds
      */
     public function __construct(
-        public int $customerId,
-        public string $appointmentDate,
-        public string $startTime,
-        public array $serviceIds,
+        public int     $customerId,
+        public string  $appointmentDate,
+        public string  $startTime,
+        public array   $serviceIds,
         public ?string $notes = null,
     ) {}
 
@@ -26,6 +26,12 @@ final class BookAppointmentData
      */
     public static function from(array $data): self
     {
-        //
+        return new self(
+            customerId        : $data['customer_id'],
+            appointmentDate   : $data['appointment_date'],
+            startTime         : $data['start_time'],
+            serviceIds        : $data['service_ids'],
+            notes             : $data['notes'],
+        );
     }
 }
