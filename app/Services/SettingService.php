@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\Setting;
+
 /**
  * Application settings persistence and helpers.
  */
@@ -14,7 +16,9 @@ class SettingService
      */
     public function get(string $key, mixed $default = null): mixed
     {
-        //
+        $setting = Setting::query()->where('key', $key)->first();
+
+        return $setting?->value ?? $default;
     }
 
     /**
@@ -22,7 +26,10 @@ class SettingService
      */
     public function set(string $key, mixed $value): void
     {
-        //
+        Setting::query()->updateOrCreate(
+            ['key' => $key],
+            ['value' => $value]
+        );
     }
 
     /**
@@ -30,17 +37,20 @@ class SettingService
      */
     public function getGapMinutes(): int
     {
-        //
+        return (int) $this->get('appointment_gap_minutes', 10);
     }
 
     /**
      * Get working hours configuration.
      *
-     * @return array<string, mixed>
+     * @return array{start: string, end: string}
      */
     public function getWorkingHours(): array
     {
-        //
+        return [
+            'start' => $this->get('working_start_time', '09:00'),
+            'end'   => $this->get('working_end_time', '21:00'),
+        ];
     }
 
     /**
@@ -50,6 +60,8 @@ class SettingService
      */
     public function all(): array
     {
-        //
+        return Setting::query()
+            ->pluck('value', 'key')
+            ->toArray();
     }
 }
