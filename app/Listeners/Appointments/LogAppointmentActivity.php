@@ -16,6 +16,6 @@ class LogAppointmentActivity
      */
     public function handle(AppointmentBooked|AppointmentCancelled|AppointmentCompleted $event): void
     {
-        //
+        //TODO: Log appointment activity
     }
 }
