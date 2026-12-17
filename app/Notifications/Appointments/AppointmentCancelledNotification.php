@@ -26,7 +26,7 @@ class AppointmentCancelledNotification extends Notification
      */
     public function via($notifiable): array
     {
-        //
+        return ['sms'];
     }
 
     /**
@@ -48,5 +48,17 @@ class AppointmentCancelledNotification extends Notification
     public function toMail($notifiable): MailMessage
     {
         //
+    }
+    public function toSms(object $notifiable): string
+    {
+        $appointment = $this->appointment;
+        $services = $appointment->services->pluck('title')->join('، ');
+        return "نوبت‌یار\n"
+            . "سلام {$notifiable->name}\n"
+            . "نوبت شما لغو شد.\n"
+            . "تاریخ: {$appointment->appointment_date}\n"
+            . "ساعت: {$appointment->start_time}\n"
+            . "خدمات: {$services}\n"
+            . "مبلغ: " . number_format($appointment->total_price) . " تومان";
     }
 }
