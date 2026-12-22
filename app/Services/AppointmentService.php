@@ -11,6 +11,7 @@ use App\Events\Appointments\AppointmentBooked;
 use App\Events\Appointments\AppointmentCancelled;
 use App\Events\Appointments\AppointmentCompleted;
 use App\Models\Appointment;
+use App\Models\Customer;
 use App\Models\Service;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -34,15 +35,17 @@ class AppointmentService
     public function book(BookAppointmentData $data): Appointment
     {
         return DB::transaction(function () use ($data) {
-            $customer = $this->customerService->findOrCreate(
-                name: $data->customerName,
-                phone: $data->customerPhone,
-            );
+            $customer = $data->customerId
+                ? Customer::query()->findOrFail($data->customerId)
+                : $this->customerService->findOrCreate(
+                    name: (string) $data->customerName,
+                    phone: (string) $data->customerPhone,
+                );
 
             $totals = $this->calculateTotals->handle($data->serviceIds);
 
             $hasConflict = $this->checkTimeConflict->handle(
-                date: $data->date,
+                date: $data->appointmentDate,
                 startTime: $data->startTime,
                 duration: $totals['duration'],
                 gapMinutes: $this->settingService->getGapMinutes(),
@@ -52,12 +55,12 @@ class AppointmentService
                 throw new \RuntimeException('بازه زمانی انتخاب‌شده با نوبت دیگری تداخل دارد.');
             }
 
-            $start = Carbon::parse("{$data->date} {$data->startTime}");
+            $start = Carbon::parse("{$data->appointmentDate} {$data->startTime}");
             $end = $start->copy()->addMinutes($totals['duration']);
 
             $appointment = Appointment::query()->create([
                 'customer_id' => $customer->id,
-                'appointment_date' => $data->date,
+                'appointment_date' => $data->appointmentDate,
                 'start_time' => $start->format('H:i:s'),
                 'end_time' => $end->format('H:i:s'),
                 'total_price' => $totals['price'],
@@ -94,8 +97,8 @@ class AppointmentService
             $totals = $this->calculateTotals->handle($data->serviceIds);
 
             $hasConflict = $this->checkTimeConflict->handle(
-                date: $data->date,
-                startTime: $data->startTime,
+                date: (string) $data->appointmentDate,
+                startTime: (string) $data->startTime,
                 duration: $totals['duration'],
                 gapMinutes: $this->settingService->getGapMinutes(),
                 excludeAppointmentId: $appointment->id,
@@ -105,11 +108,11 @@ class AppointmentService
                 throw new \RuntimeException('بازه زمانی انتخاب‌شده با نوبت دیگری تداخل دارد.');
             }
 
-            $start = Carbon::parse("{$data->date} {$data->startTime}");
+            $start = Carbon::parse("{$data->appointmentDate} {$data->startTime}");
             $end = $start->copy()->addMinutes($totals['duration']);
 
             $appointment->update([
-                'appointment_date' => $data->date,
+                'appointment_date' => $data->appointmentDate,
                 'start_time' => $start->format('H:i:s'),
                 'end_time' => $end->format('H:i:s'),
                 'total_price' => $totals['price'],
@@ -141,7 +144,7 @@ class AppointmentService
     {
         $appointment->update([
             'status' => AppointmentStatus::Cancelled,
-            'notes' => $reason ? trim(($appointment->notes ?? '') . "\nلغو: " . $reason) : $appointment->notes,
+            'notes' => $reason ? trim(($appointment->notes ?? '')."\nلغو: ".$reason) : $appointment->notes,
         ]);
 
         AppointmentCancelled::dispatch($appointment);
@@ -187,10 +190,27 @@ class AppointmentService
                 $slots[] = $current->format('H:i');
             }
 
-            $current->addMinutes(30); 
+            $current->addMinutes(30);
         }
 
         return $slots;
+    }
+
+    /**
+     * Get available slots for the given services on a date.
+     *
+     * @param  array<int>  $serviceIds
+     * @return array<int, string>
+     */
+    public function getAvailableSlotsForServices(string $date, array $serviceIds): array
+    {
+        $totals = $this->calculateTotals->handle($serviceIds);
+
+        if ($totals['duration'] <= 0) {
+            return [];
+        }
+
+        return $this->getAvailableSlots($date, $totals['duration']);
     }
 
     /**
@@ -219,6 +239,20 @@ class AppointmentService
             ->with(['customer', 'services'])
             ->today()
             ->orderBy('start_time')
+            ->get();
+    }
+
+    /**
+     * Get all appointments ordered by date and time (newest first).
+     *
+     * @return Collection<int, Appointment>
+     */
+    public function getAllAppointments(): Collection
+    {
+        return Appointment::query()
+            ->with(['customer', 'services'])
+            ->orderByDesc('appointment_date')
+            ->orderByDesc('start_time')
             ->get();
     }
 }

@@ -11,9 +11,24 @@
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
+                <flux:sidebar.group heading="نوبت‌یار" class="grid">
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
+                        داشبورد
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="calendar-days" :href="route('appointments.index')" :current="request()->routeIs('appointments.*')" wire:navigate>
+                        نوبت‌ها
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="plus-circle" :href="route('appointments.book')" :current="request()->routeIs('appointments.book')" wire:navigate>
+                        رزرو نوبت
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="users" :href="route('customers.index')" :current="request()->routeIs('customers.*')" wire:navigate>
+                        مشتریان
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="queue-list" :href="route('services.index')" :current="request()->routeIs('services.*')" wire:navigate>
+                        خدمات
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="cog-6-tooth" :href="route('business.settings')" :current="request()->routeIs('business.settings')" wire:navigate>
+                        تنظیمات کسب‌وکار
                     </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>

@@ -49,7 +49,7 @@ class SettingService
     {
         return [
             'start' => $this->get('working_start_time', '09:00'),
-            'end'   => $this->get('working_end_time', '21:00'),
+            'end' => $this->get('working_end_time', '21:00'),
         ];
     }
 
@@ -63,5 +63,15 @@ class SettingService
         return Setting::query()
             ->pluck('value', 'key')
             ->toArray();
+    }
+
+    /**
+     * Persist business scheduling settings.
+     */
+    public function updateBusinessSettings(int $appointmentGapMinutes, string $workingStartTime, string $workingEndTime): void
+    {
+        $this->set('appointment_gap_minutes', $appointmentGapMinutes);
+        $this->set('working_start_time', $workingStartTime);
+        $this->set('working_end_time', $workingEndTime);
     }
 }
