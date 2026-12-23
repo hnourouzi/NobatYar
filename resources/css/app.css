@@ -73,3 +73,28 @@ select:focus[data-flux-control] {
 [x-cloak] {
     display: none !important;
 }
+
+.auth-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+}
+
+.auth-form-row {
+    padding-top: 0.25rem;
+}
+
+.auth-submit {
+    padding-top: 0.75rem;
+}
+
+.auth-footer {
+    padding-top: 0.75rem;
+    text-align: center;
+}

@@ -1,65 +1,52 @@
-<x-layouts::auth :title="__('Log in')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+<x-layouts::auth title="ورود">
+    <div class="auth-shell">
+        <div class="text-center">
+            <h1 class="text-2xl font-bold text-gray-900">ورود به حساب</h1>
+            <p class="mt-3 text-sm leading-6 text-gray-500">شماره تلفن و رمز عبور را وارد کنید</p>
+        </div>
 
-        <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        <x-passkey-verify />
-
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
+        <form method="POST" action="{{ route('login.store') }}" class="auth-form">
             @csrf
 
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
+            <x-nobatyar.auth-field
+                label="شماره تلفن"
+                name="phone"
+                type="tel"
+                :value="old('phone')"
+                placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                 required
                 autofocus
-                autocomplete="email"
-                placeholder="email@example.com"
+                autocomplete="username"
+                dir="ltr"
             />
 
-            <!-- Password -->
-            <div class="relative">
-                <flux:input
-                    name="password"
-                    :label="__('Password')"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    :placeholder="__('Password')"
-                    viewable
-                />
+            <x-nobatyar.auth-field
+                label="رمز عبور"
+                name="password"
+                type="password"
+                required
+                autocomplete="current-password"
+            />
 
-                @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('Forgot your password?') }}
-                    </flux:link>
-                @endif
+            <div class="auth-form-row">
+                <label class="flex items-center gap-3 text-sm text-gray-600">
+                    <input type="checkbox" name="remember" @checked(old('remember')) class="size-4 rounded border-gray-300">
+                    مرا به خاطر بسپار
+                </label>
             </div>
 
-            <!-- Remember Me -->
-            <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
-
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    {{ __('Log in') }}
-                </flux:button>
+            <div class="auth-submit">
+                <button type="submit" class="w-full rounded-2xl bg-black py-4 text-base font-medium text-white" data-test="login-button">
+                    ورود
+                </button>
             </div>
         </form>
 
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link
-                :href="route('register')"
-                data-test="register-link"
-                wire:navigate
-            >
-                {{ __('Sign up') }}
-            </flux:link>
-        </div>
+        <p class="auth-footer text-sm text-gray-500">
+            حساب ندارید؟
+            <a href="{{ route('register') }}" class="font-medium text-black" data-test="register-link" wire:navigate>ثبت‌نام</a>
+        </p>
     </div>
 </x-layouts::auth>

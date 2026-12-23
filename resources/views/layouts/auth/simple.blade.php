@@ -1,20 +1,27 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="fa" dir="rtl">
     <head>
-        @include('partials.head')
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>{{ filled($title ?? null) ? $title.' - نوبت‌یار' : 'نوبت‌یار' }}</title>
+        <link rel="icon" href="/favicon.ico" sizes="any">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-white antialiased dark:bg-linear-to-b dark:from-neutral-950 dark:to-neutral-900">
-        <div class="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div class="flex w-full max-w-sm flex-col gap-2">
-                <a href="{{ route('home') }}" class="flex flex-col items-center gap-2 font-medium" wire:navigate>
-                    <span class="flex h-9 w-9 mb-1 items-center justify-center rounded-md">
-                        <x-app-logo-icon class="size-9 fill-current text-black dark:text-white" />
-                    </span>
-                    <span class="sr-only">{{ config('app.name', 'Laravel') }}</span>
-                </a>
-                <div class="flex flex-col gap-6">
-                    {{ $slot }}
+    <body class="min-h-screen bg-gray-100 font-sans antialiased">
+        <div class="gradient-bg flex min-h-screen flex-col items-center px-5 py-8 sm:justify-center sm:px-6">
+            <a href="{{ route('home') }}" class="mb-8 flex shrink-0 items-center gap-3 no-underline text-black sm:mb-12">
+                <div class="flex size-12 items-center justify-center rounded-full bg-black text-lg font-bold text-yellow-400">ن</div>
+                <div class="text-right">
+                    <div class="text-xl font-bold">نوبت‌یار</div>
+                    <div class="text-xs opacity-70">سالن آرایش</div>
                 </div>
+            </a>
+            <div class="mb-8 w-full max-w-md shrink-0 rounded-3xl bg-white px-6 py-9 shadow-sm sm:mb-0 sm:px-10 sm:py-11">
+                {{ $slot }}
             </div>
         </div>
 
