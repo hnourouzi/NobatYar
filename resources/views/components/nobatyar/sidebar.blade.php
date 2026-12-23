@@ -4,7 +4,7 @@
         ['route' => 'appointments.index', 'icon' => 'calendar', 'label' => 'نوبت‌ها', 'match' => 'appointments.*'],
         ['route' => 'customers.index', 'icon' => 'users', 'label' => 'مشتریان', 'match' => 'customers.*'],
         ['route' => 'services.index', 'icon' => 'scissors', 'label' => 'خدمات', 'match' => 'services.*'],
-        ['route' => 'business.settings', 'icon' => 'cog', 'label' => 'تنظیمات', 'match' => 'business.settings'],
+        ['route' => 'business.settings', 'icon' => 'cog', 'label' => 'تنظیمات', 'match' => ['business.settings', 'profile.edit', 'security.edit']],
     ];
 @endphp
 
@@ -19,7 +19,9 @@
     <nav class="space-y-2 flex-1">
         @foreach ($items as $item)
             @php
-                $isActive = request()->routeIs($item['match']);
+                $isActive = is_array($item['match'])
+                    ? request()->routeIs(...$item['match'])
+                    : request()->routeIs($item['match']);
             @endphp
             <a
                 href="{{ route($item['route']) }}"

@@ -42,7 +42,7 @@
                 wire:navigate
                 class="flex items-center justify-between rounded-2xl border border-gray-100 bg-gray-50 p-4 text-sm text-gray-800 no-underline transition hover:border-gray-300"
             >
-                <span>پروفایل، امنیت و ظاهر</span>
+                <span>پروفایل و امنیت</span>
                 <span class="text-gray-400">‹</span>
             </a>
 

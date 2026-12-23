@@ -4,14 +4,16 @@
         ['route' => 'appointments.index', 'icon' => 'calendar', 'match' => 'appointments.*'],
         ['route' => 'customers.index', 'icon' => 'users', 'match' => 'customers.*'],
         ['route' => 'services.index', 'icon' => 'scissors', 'match' => 'services.*'],
-        ['route' => 'business.settings', 'icon' => 'cog', 'match' => 'business.settings'],
+        ['route' => 'business.settings', 'icon' => 'cog', 'match' => ['business.settings', 'profile.edit', 'security.edit']],
     ];
 @endphp
 
 <nav class="lg:hidden fixed bottom-4 left-1/2 -translate-x-1/2 bg-black text-white rounded-full px-2 py-2 flex gap-1 shadow-2xl z-30">
     @foreach ($items as $item)
         @php
-            $isActive = request()->routeIs($item['match']);
+            $isActive = is_array($item['match'])
+                ? request()->routeIs(...$item['match'])
+                : request()->routeIs($item['match']);
         @endphp
         <a
             href="{{ route($item['route']) }}"

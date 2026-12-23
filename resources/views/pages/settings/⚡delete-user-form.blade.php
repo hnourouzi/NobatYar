@@ -4,17 +4,15 @@ use Livewire\Component;
 
 new class extends Component {}; ?>
 
-<section class="mt-10 space-y-6">
-    <div class="relative mb-5">
-        <flux:heading>{{ __('Delete account') }}</flux:heading>
-        <flux:subheading>{{ __('Delete your account and all of its resources') }}</flux:subheading>
-    </div>
+<div class="mt-10 border-t border-gray-100 pt-8">
+    <h4 class="font-semibold text-gray-900">حذف حساب</h4>
+    <p class="mt-1 text-sm text-gray-500">حساب و تمام داده‌های مرتبط برای همیشه حذف می‌شوند.</p>
 
-    <flux:modal.trigger name="confirm-user-deletion">
-        <flux:button variant="danger" data-test="delete-user-button">
-            {{ __('Delete account') }}
-        </flux:button>
+    <flux:modal.trigger name="confirm-user-deletion" class="mt-4 inline-block">
+        <button type="button" class="rounded-2xl bg-red-500 px-5 py-3 text-sm font-medium text-white" data-test="delete-user-button">
+            حذف حساب
+        </button>
     </flux:modal.trigger>
 
     <livewire:pages::settings.delete-user-modal />
-</section>
+</div>
