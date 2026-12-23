@@ -26,24 +26,25 @@ class CheckTimeConflict
         int $gapMinutes,
         ?int $excludeAppointmentId = null,
     ): bool {
-        $proposedStart = Carbon::parse($date . ' ' . $startTime);
+        $proposedStart = Carbon::parse($date.' '.$startTime);
         $proposedEnd = $proposedStart->copy()->addMinutes($duration);
 
-        return Appointment::query()
-            ->where('appointment_date', $date)
-            ->when($excludeAppointmentId, function ($query) use ($excludeAppointmentId) {
+        $existingAppointments = Appointment::query()
+            ->whereDate('appointment_date', $date)
+            ->when($excludeAppointmentId, function ($query) use ($excludeAppointmentId): void {
                 $query->where('id', '!=', $excludeAppointmentId);
             })
-            ->where(function ($query) use ($proposedStart, $proposedEnd, $gapMinutes) {
-                $query->whereRaw(
-                    '? < TIME(end_time) + INTERVAL ? MINUTE AND ? > start_time',
-                    [
-                        $proposedStart->format('H:i:s'),
-                        $gapMinutes,
-                        $proposedEnd->format('H:i:s'),
-                    ]
-                );
-            })
-            ->exists();
+            ->get(['start_time', 'end_time']);
+
+        foreach ($existingAppointments as $appointment) {
+            $existingStart = Carbon::parse($date.' '.$appointment->start_time);
+            $existingEndWithGap = Carbon::parse($date.' '.$appointment->end_time)->addMinutes($gapMinutes);
+
+            if ($proposedStart->lt($existingEndWithGap) && $proposedEnd->gt($existingStart)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

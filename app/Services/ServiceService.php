@@ -53,4 +53,12 @@ class ServiceService
 
         return $service->fresh();
     }
+
+    /**
+     * Delete a service definition.
+     */
+    public function delete(Service $service): void
+    {
+        $service->delete();
+    }
 }

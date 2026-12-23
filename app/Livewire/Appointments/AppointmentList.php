@@ -7,9 +7,9 @@ use App\Enums\AppointmentStatus;
 use App\Http\Requests\Appointments\CancelAppointmentRequest;
 use App\Models\Appointment;
 use App\Services\AppointmentService;
-use Flux\Flux;
+use App\Support\PersianDate;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Carbon;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -20,9 +20,9 @@ class AppointmentList extends Component
 {
     use ValidatesWithFormRequest;
 
-    public string $filter = 'today';
+    public string $period = 'day';
 
-    public bool $showViewModal = false;
+    public string $selectedDate = '';
 
     public bool $showCancelModal = false;
 
@@ -30,15 +30,42 @@ class AppointmentList extends Component
 
     public ?string $reason = null;
 
-    public function setFilter(string $filter): void
+    public function mount(): void
     {
-        $this->filter = $filter;
+        $this->selectedDate = now()->toDateString();
     }
 
-    public function openView(int $appointmentId): void
+    public function setPeriod(string $period): void
     {
-        $this->selectedAppointmentId = $appointmentId;
-        $this->showViewModal = true;
+        if (! in_array($period, ['day', 'week', 'month'], true)) {
+            return;
+        }
+
+        $this->period = $period;
+    }
+
+    public function selectDate(string $date): void
+    {
+        $this->selectedDate = $date;
+        $this->period = 'day';
+    }
+
+    public function previous(): void
+    {
+        $date = Carbon::parse($this->selectedDate);
+
+        $this->selectedDate = $this->period === 'month'
+            ? $date->subMonth()->toDateString()
+            : $date->subDays(7)->toDateString();
+    }
+
+    public function next(): void
+    {
+        $date = Carbon::parse($this->selectedDate);
+
+        $this->selectedDate = $this->period === 'month'
+            ? $date->addMonth()->toDateString()
+            : $date->addDays(7)->toDateString();
     }
 
     public function openCancel(int $appointmentId): void
@@ -48,9 +75,16 @@ class AppointmentList extends Component
         $this->showCancelModal = true;
     }
 
+    public function closeCancel(): void
+    {
+        $this->showCancelModal = false;
+        $this->selectedAppointmentId = null;
+        $this->reason = null;
+    }
+
     public function cancel(AppointmentService $appointmentService): void
     {
-        $validated = $this->validateWithFormRequest(CancelAppointmentRequest::class);
+        $this->validateWithFormRequest(CancelAppointmentRequest::class);
 
         if ($this->selectedAppointmentId === null) {
             return;
@@ -59,17 +93,15 @@ class AppointmentList extends Component
         $appointment = Appointment::query()->findOrFail($this->selectedAppointmentId);
 
         if ($appointment->status === AppointmentStatus::Cancelled) {
-            Flux::toast(variant: 'warning', text: 'این نوبت قبلاً لغو شده است.');
+            $this->closeCancel();
 
             return;
         }
 
-        $appointmentService->cancel($appointment, $validated['reason'] ?? null);
+        $appointmentService->cancel($appointment, $this->reason);
 
-        $this->showCancelModal = false;
-        $this->selectedAppointmentId = null;
-
-        Flux::toast(variant: 'success', text: 'نوبت لغو شد.');
+        $this->closeCancel();
+        session()->flash('success', 'نوبت لغو شد.');
     }
 
     public function complete(int $appointmentId, AppointmentService $appointmentService): void
@@ -77,37 +109,23 @@ class AppointmentList extends Component
         $appointment = Appointment::query()->findOrFail($appointmentId);
 
         if ($appointment->status === AppointmentStatus::Completed) {
-            Flux::toast(variant: 'warning', text: 'این نوبت قبلاً انجام شده است.');
-
             return;
         }
 
         $appointmentService->complete($appointment);
 
-        Flux::toast(variant: 'success', text: 'نوبت به انجام‌شده تغییر کرد.');
-    }
-
-    /**
-     * @return Collection<int, Appointment>
-     */
-    protected function appointmentsForFilter(AppointmentService $appointmentService): Collection
-    {
-        return match ($this->filter) {
-            'today' => $appointmentService->getTodayAppointments(),
-            'upcoming' => $appointmentService->getUpcomingAppointments(),
-            default => $appointmentService->getAllAppointments(),
-        };
+        session()->flash('success', 'نوبت به انجام‌شده تغییر کرد.');
     }
 
     public function render(AppointmentService $appointmentService): View
     {
-        $selected = $this->selectedAppointmentId
-            ? Appointment::query()->with(['customer', 'services'])->find($this->selectedAppointmentId)
-            : null;
+        $weekStart = PersianDate::startOfWeek($this->selectedDate);
+        $weekDays = collect(range(0, 6))->map(fn (int $offset) => $weekStart->copy()->addDays($offset));
 
         return view('livewire.appointments.appointment-list', [
-            'appointments' => $this->appointmentsForFilter($appointmentService),
-            'selectedAppointment' => $selected,
+            'appointments' => $appointmentService->getAppointmentsForPeriod($this->period, $this->selectedDate),
+            'weekDays' => $weekDays,
+            'monthLabel' => PersianDate::monthYear($this->selectedDate),
         ]);
     }
 }

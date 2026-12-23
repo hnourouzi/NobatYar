@@ -12,12 +12,15 @@ use Illuminate\Database\Eloquent\Collection;
 class CustomerService
 {
     /**
-     * Find a customer by phone or create a new one.
+     * Find a customer by phone or create a new one, updating the name when found.
      */
     public function findOrCreate(string $name, string $phone): Customer
     {
-        $custumer = Customer::firstOrCreate(['phone' => $phone], ['name' => $name]);
-        return $custumer;
+        $customer = Customer::query()->firstOrNew(['phone' => $phone]);
+        $customer->name = $name;
+        $customer->save();
+
+        return $customer;
     }
 
     /**
@@ -25,24 +28,25 @@ class CustomerService
      */
     public function update(Customer $customer, CustomerData $data): Customer
     {
-        $customerData = [
-            'name'  => $data->name,
-            'phone' => $data->phone
-        ];
+        $customer->update([
+            'name' => $data->name,
+            'phone' => $data->phone,
+        ]);
 
-        $customer->updated($customerData);
-        $customer->refresh();
-
-        return $customer;
+        return $customer->fresh();
     }
 
     /**
-     * Load a customer with their appointments.
+     * Load a customer with their appointment history.
      */
     public function getWithAppointments(Customer $customer): Customer
     {
-        $customer->load('appointments');
-        return $customer;
+        return $customer->load([
+            'appointments' => fn ($query) => $query
+                ->with('services')
+                ->orderByDesc('appointment_date')
+                ->orderByDesc('start_time'),
+        ]);
     }
 
     /**
@@ -52,8 +56,31 @@ class CustomerService
      */
     public function search(string $query): Collection
     {
-        return Customer::where('name', 'like', "%$query%")
-            ->orWhere('phone', 'like', "%$query%")
+        $term = '%'.$query.'%';
+
+        return Customer::query()
+            ->withCount('appointments')
+            ->where(function ($builder) use ($term): void {
+                $builder
+                    ->where('name', 'like', $term)
+                    ->orWhere('phone', 'like', $term);
+            })
+            ->orderBy('name')
+            ->limit(50)
+            ->get();
+    }
+
+    /**
+     * List customers with appointment counts.
+     *
+     * @return Collection<int, Customer>
+     */
+    public function listWithAppointmentCounts(): Collection
+    {
+        return Customer::query()
+            ->withCount('appointments')
+            ->orderBy('name')
+            ->limit(50)
             ->get();
     }
 }

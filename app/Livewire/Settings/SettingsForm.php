@@ -5,14 +5,13 @@ namespace App\Livewire\Settings;
 use App\Concerns\ValidatesWithFormRequest;
 use App\Http\Requests\Settings\SettingsRequest;
 use App\Services\SettingService;
-use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.nobatyar')]
-#[Title('تنظیمات کسب‌وکار')]
+#[Title('تنظیمات')]
 class SettingsForm extends Component
 {
     use ValidatesWithFormRequest;
@@ -28,8 +27,8 @@ class SettingsForm extends Component
         $hours = $settingService->getWorkingHours();
 
         $this->appointment_gap_minutes = $settingService->getGapMinutes();
-        $this->working_start_time = $hours['start'];
-        $this->working_end_time = $hours['end'];
+        $this->working_start_time = substr($hours['start'], 0, 5);
+        $this->working_end_time = substr($hours['end'], 0, 5);
     }
 
     public function save(SettingService $settingService): void
@@ -42,7 +41,7 @@ class SettingsForm extends Component
             workingEndTime: $validated['working_end_time'],
         );
 
-        Flux::toast(variant: 'success', text: 'تنظیمات ذخیره شد.');
+        session()->flash('success', 'تنظیمات ذخیره شد.');
     }
 
     public function render(): View

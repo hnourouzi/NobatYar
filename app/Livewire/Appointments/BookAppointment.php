@@ -2,22 +2,21 @@
 
 namespace App\Livewire\Appointments;
 
+use App\Concerns\ValidatesWithFormRequest;
 use App\DTOs\Appointments\BookAppointmentData;
 use App\Http\Requests\Appointments\BookAppointmentRequest;
-use App\Models\Customer;
 use App\Services\AppointmentService;
 use App\Services\ServiceService;
-use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
 #[Layout('layouts.nobatyar')]
-#[Title('رزرو نوبت')]
+#[Title('ثبت نوبت')]
 class BookAppointment extends Component
 {
-    public bool $useExistingCustomer = false;
+    use ValidatesWithFormRequest;
 
     public ?int $customer_id = null;
 
@@ -37,19 +36,72 @@ class BookAppointment extends Component
     /** @var array<int, string> */
     public array $availableSlots = [];
 
+    protected AppointmentService $appointmentService;
+
+    public function boot(AppointmentService $appointmentService): void
+    {
+        $this->appointmentService = $appointmentService;
+    }
+
     public function mount(): void
     {
         $this->appointment_date = now()->toDateString();
     }
 
-    public function updated(string $property): void
+    public function updatedServiceIds(): void
     {
-        if (in_array($property, ['service_ids', 'appointment_date'], true)) {
-            $this->loadAvailableSlots();
-        }
+        $this->refreshSlots();
     }
 
-    public function loadAvailableSlots(AppointmentService $appointmentService): void
+    public function updatedAppointmentDate(): void
+    {
+        $this->refreshSlots();
+    }
+
+    public function toggleService(int $serviceId): void
+    {
+        if (in_array($serviceId, $this->service_ids, true)) {
+            $this->service_ids = array_values(array_filter(
+                $this->service_ids,
+                fn (int $id): bool => $id !== $serviceId,
+            ));
+        } else {
+            $this->service_ids[] = $serviceId;
+        }
+
+        $this->refreshSlots();
+    }
+
+    public function selectTime(string $time): void
+    {
+        $this->start_time = $time;
+    }
+
+    public function book(): void
+    {
+        $validated = $this->validateWithFormRequest(BookAppointmentRequest::class);
+
+        try {
+            $this->appointmentService->book(BookAppointmentData::from($validated));
+        } catch (\RuntimeException $exception) {
+            $this->addError('start_time', $exception->getMessage());
+
+            return;
+        }
+
+        session()->flash('success', 'نوبت ثبت شد.');
+
+        $this->redirectRoute('dashboard', navigate: true);
+    }
+
+    public function render(ServiceService $serviceService): View
+    {
+        return view('livewire.appointments.book-appointment', [
+            'services' => $serviceService->active(),
+        ]);
+    }
+
+    private function refreshSlots(): void
     {
         if ($this->service_ids === [] || $this->appointment_date === '') {
             $this->availableSlots = [];
@@ -58,7 +110,7 @@ class BookAppointment extends Component
             return;
         }
 
-        $this->availableSlots = $appointmentService->getAvailableSlotsForServices(
+        $this->availableSlots = $this->appointmentService->getAvailableSlotsForServices(
             $this->appointment_date,
             $this->service_ids,
         );
@@ -66,37 +118,5 @@ class BookAppointment extends Component
         if ($this->start_time !== '' && ! in_array($this->start_time, $this->availableSlots, true)) {
             $this->start_time = '';
         }
-    }
-
-    public function book(AppointmentService $appointmentService): void
-    {
-        if ($this->useExistingCustomer) {
-            $this->customer_name = '';
-            $this->customer_phone = '';
-        } else {
-            $this->customer_id = null;
-        }
-
-        $validated = $this->validate((new BookAppointmentRequest)->rules());
-
-        try {
-            $appointmentService->book(BookAppointmentData::from($validated));
-        } catch (\RuntimeException $exception) {
-            Flux::toast(variant: 'danger', text: $exception->getMessage());
-
-            return;
-        }
-
-        Flux::toast(variant: 'success', text: 'نوبت با موفقیت ثبت شد.');
-
-        $this->redirectRoute('appointments.index', navigate: true);
-    }
-
-    public function render(ServiceService $serviceService): View
-    {
-        return view('livewire.appointments.book-appointment', [
-            'services' => $serviceService->active(),
-            'customers' => Customer::query()->orderBy('name')->get(),
-        ]);
     }
 }

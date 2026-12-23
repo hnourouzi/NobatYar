@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Services\AppointmentService;
+use App\Services\ServiceService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -12,22 +13,15 @@ use Livewire\Component;
 #[Title('داشبورد')]
 class Dashboard extends Component
 {
-    /**
-     * @return array{today: int, upcoming: int}
-     */
-    public function stats(AppointmentService $appointmentService): array
+    public function render(AppointmentService $appointmentService, ServiceService $serviceService): View
     {
-        return [
-            'today' => $appointmentService->getTodayAppointments()->count(),
-            'upcoming' => $appointmentService->getUpcomingAppointments()->count(),
-        ];
-    }
+        $todayAppointments = $appointmentService->getTodayAppointments();
 
-    public function render(AppointmentService $appointmentService): View
-    {
         return view('livewire.dashboard', [
-            'todayAppointments' => $appointmentService->getTodayAppointments(),
-            'stats' => $this->stats($appointmentService),
+            'todayAppointments' => $todayAppointments,
+            'todayCount' => $todayAppointments->count(),
+            'nextAppointment' => $appointmentService->getNextUpcomingAppointment(),
+            'featuredService' => $serviceService->active()->first(),
         ]);
     }
 }

@@ -255,4 +255,90 @@ class AppointmentService
             ->orderByDesc('start_time')
             ->get();
     }
+
+    /**
+     * Get appointments for a single calendar date.
+     *
+     * @return Collection<int, Appointment>
+     */
+    public function getAppointmentsForDate(string $date): Collection
+    {
+        return Appointment::query()
+            ->with(['customer', 'services'])
+            ->whereDate('appointment_date', $date)
+            ->orderBy('start_time')
+            ->get();
+    }
+
+    /**
+     * Get appointments in an inclusive date range.
+     *
+     * @return Collection<int, Appointment>
+     */
+    public function getAppointmentsBetween(string $startDate, string $endDate): Collection
+    {
+        return Appointment::query()
+            ->with(['customer', 'services'])
+            ->whereBetween('appointment_date', [$startDate, $endDate])
+            ->orderBy('appointment_date')
+            ->orderBy('start_time')
+            ->get();
+    }
+
+    /**
+     * Get appointments for a day, Iranian week, or month around a selected date.
+     *
+     * @return Collection<int, Appointment>
+     */
+    public function getAppointmentsForPeriod(string $period, string $selectedDate): Collection
+    {
+        $date = Carbon::parse($selectedDate);
+
+        return match ($period) {
+            'week' => $this->getAppointmentsBetween(
+                $this->iranianWeekStart($date)->toDateString(),
+                $this->iranianWeekStart($date)->addDays(6)->toDateString(),
+            ),
+            'month' => $this->getAppointmentsBetween(
+                $date->startOfMonth()->toDateString(),
+                $date->endOfMonth()->toDateString(),
+            ),
+            default => $this->getAppointmentsForDate($date->toDateString()),
+        };
+    }
+
+    /**
+     * Get the next upcoming appointment that is not cancelled or completed.
+     */
+    public function getNextUpcomingAppointment(): ?Appointment
+    {
+        $today = now()->toDateString();
+        $nowTime = now()->format('H:i:s');
+
+        return Appointment::query()
+            ->with(['customer', 'services'])
+            ->whereNotIn('status', [
+                AppointmentStatus::Cancelled,
+                AppointmentStatus::Completed,
+            ])
+            ->where(function ($query) use ($today, $nowTime): void {
+                $query
+                    ->where('appointment_date', '>', $today)
+                    ->orWhere(function ($inner) use ($today, $nowTime): void {
+                        $inner
+                            ->whereDate('appointment_date', $today)
+                            ->where('start_time', '>=', $nowTime);
+                    });
+            })
+            ->orderBy('appointment_date')
+            ->orderBy('start_time')
+            ->first();
+    }
+
+    private function iranianWeekStart(Carbon $date): Carbon
+    {
+        $offset = ($date->dayOfWeek + 1) % 7;
+
+        return $date->copy()->subDays($offset)->startOfDay();
+    }
 }
