@@ -15,7 +15,7 @@
         <div class="min-h-screen lg:flex">
             <x-nobatyar.sidebar />
 
-            <div class="flex-1 max-w-md mx-auto lg:max-w-none relative">
+            <div class="relative mx-auto w-full min-w-0 max-w-md flex-1 lg:mx-0 lg:max-w-none">
                 @if (session('success'))
                     <div class="fixed top-4 left-1/2 z-40 w-[min(90%,24rem)] -translate-x-1/2 rounded-2xl bg-black px-4 py-3 text-center text-sm text-white shadow-lg">
                         {{ session('success') }}

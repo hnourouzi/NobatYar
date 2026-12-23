@@ -2,18 +2,19 @@
     use App\Support\PersianDate;
 @endphp
 
-<div class="min-h-screen bg-gray-50 pb-24 lg:pb-0">
-    <div class="gradient-bg px-5 pt-6 pb-10 lg:px-8">
-        <div class="flex justify-between items-center">
-            <h2 class="text-xl font-bold lg:text-2xl">خدمات</h2>
-            <button type="button" wire:click="openCreate" class="bg-black text-white text-sm px-4 py-2 rounded-full">+ افزودن</button>
-        </div>
-        <p class="text-sm opacity-70 mt-1">مدیریت خدمات سالن</p>
-    </div>
-    <div class="bg-white rounded-t-3xl -mt-6 px-5 pt-6 pb-8 min-h-[70vh] lg:rounded-none lg:px-8">
+<div>
+    <x-nobatyar.page-shell>
+        <x-slot:header>
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold lg:text-2xl">خدمات</h2>
+                <button type="button" wire:click="openCreate" class="rounded-full bg-black px-4 py-2 text-sm text-white">+ افزودن</button>
+            </div>
+            <p class="mt-1 text-sm opacity-70">مدیریت خدمات سالن</p>
+        </x-slot:header>
+
         <div class="space-y-3 lg:grid lg:grid-cols-2 xl:grid-cols-3 lg:gap-4 lg:space-y-0">
             @forelse ($services as $service)
-                <div wire:key="svc-{{ $service->id }}" class="bg-gray-50 border border-gray-100 rounded-2xl p-4 flex justify-between items-center">
+                <div wire:key="svc-{{ $service->id }}" class="flex items-center justify-between rounded-2xl border border-gray-100 bg-gray-50 p-4">
                     <div>
                         <div class="font-medium">{{ $service->title }}</div>
                         <div class="text-sm text-gray-500">{{ PersianDate::digits($service->duration) }} دقیقه • {{ PersianDate::digits(number_format($service->price)) }} تومان</div>
@@ -24,10 +25,10 @@
                     </div>
                 </div>
             @empty
-                <p class="text-gray-400 text-center py-6 col-span-full">هنوز خدمتی تعریف نشده است.</p>
+                <p class="col-span-full py-6 text-center text-gray-400">هنوز خدمتی تعریف نشده است.</p>
             @endforelse
         </div>
-    </div>
+    </x-nobatyar.page-shell>
 
     @if ($showFormModal)
         <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
