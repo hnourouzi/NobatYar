@@ -10,12 +10,25 @@
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
-            <livewire:team-switcher />
-
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
+                <flux:sidebar.group heading="نوبت‌یار" class="grid">
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
+                        داشبورد
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="calendar-days" :href="route('appointments.index')" :current="request()->routeIs('appointments.*')" wire:navigate>
+                        نوبت‌ها
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="plus-circle" :href="route('appointments.book')" :current="request()->routeIs('appointments.book')" wire:navigate>
+                        رزرو نوبت
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="users" :href="route('customers.index')" :current="request()->routeIs('customers.*')" wire:navigate>
+                        مشتریان
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="queue-list" :href="route('services.index')" :current="request()->routeIs('services.*')" wire:navigate>
+                        خدمات
+                    </flux:sidebar.item>
+                    <flux:sidebar.item icon="cog-6-tooth" :href="route('business.settings')" :current="request()->routeIs('business.settings')" wire:navigate>
+                        تنظیمات کسب‌وکار
                     </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
@@ -58,7 +71,7 @@
 
                                 <div class="grid flex-1 text-start text-sm leading-tight">
                                     <flux:heading class="truncate">{{ auth()->user()->name }}</flux:heading>
-                                    <flux:text class="truncate">{{ auth()->user()->email }}</flux:text>
+                                    <flux:text class="truncate">{{ auth()->user()->phone }}</flux:text>
                                 </div>
                             </div>
                         </div>
@@ -91,8 +104,6 @@
         </flux:header>
 
         {{ $slot }}
-
-        <livewire:create-team-modal />
 
         @persist('toast')
             <flux:toast.group>

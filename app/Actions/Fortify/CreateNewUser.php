@@ -2,22 +2,16 @@
 
 namespace App\Actions\Fortify;
 
-use App\Actions\Teams\CreateTeam;
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
+use App\Support\PhoneNumber;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
 class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules, ProfileValidationRules;
-
-    public function __construct(private CreateTeam $createTeam)
-    {
-        //
-    }
 
     /**
      * Validate and create a newly registered user.
@@ -26,21 +20,23 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        $input['phone'] = PhoneNumber::normalize($input['phone'] ?? '');
+
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
+        ], [
+            'phone.regex' => 'شماره تلفن باید با ۰۹ شروع شود و ۱۱ رقم باشد.',
+        ], [
+            'name' => 'نام',
+            'phone' => 'شماره تلفن',
+            'password' => 'رمز عبور',
         ])->validate();
 
-        return DB::transaction(function () use ($input) {
-            $user = User::create([
-                'name' => $input['name'],
-                'email' => $input['email'],
-                'password' => $input['password'],
-            ]);
-
-            $this->createTeam->handle($user, $user->name."'s Team", isPersonal: true);
-
-            return $user;
-        });
+        return User::query()->create([
+            'name' => $input['name'],
+            'phone' => $input['phone'],
+            'password' => $input['password'],
+        ]);
     }
 }

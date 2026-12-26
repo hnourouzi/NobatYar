@@ -8,14 +8,30 @@ use Laravel\Passkeys\Contracts\PasskeyLoginResponse;
 test('login screen can be rendered', function () {
     $response = $this->get(route('login'));
 
-    $response->assertOk();
+    $response->assertOk()
+        ->assertSee('شماره تلفن');
+});
+
+test('guests visiting home are redirected to login', function () {
+    $this->get(route('home'))
+        ->assertRedirect(route('login'));
+});
+
+test('authenticated users visiting home are redirected to the dashboard', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('home'))
+        ->assertRedirect(route('dashboard'));
 });
 
 test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->create([
+        'phone' => '09121234567',
+    ]);
 
     $response = $this->post(route('login.store'), [
-        'email' => $user->email,
+        'phone' => $user->phone,
         'password' => 'password',
     ]);
 
@@ -26,7 +42,20 @@ test('users can authenticate using the login screen', function () {
     $this->assertAuthenticated();
 });
 
-test('passkey login response redirects to the current team dashboard', function () {
+test('users can authenticate with persian digits in the phone number', function () {
+    $user = User::factory()->create([
+        'phone' => '09121234567',
+    ]);
+
+    $this->post(route('login.store'), [
+        'phone' => '۰۹۱۲۱۲۳۴۵۶۷',
+        'password' => 'password',
+    ])->assertSessionHasNoErrors();
+
+    $this->assertAuthenticatedAs($user);
+});
+
+test('passkey login response redirects to the dashboard', function () {
     $user = User::factory()->create();
 
     $request = Request::create(route('login', absolute: false), 'GET', server: [
@@ -37,18 +66,18 @@ test('passkey login response redirects to the current team dashboard', function 
 
     $jsonResponse = app(PasskeyLoginResponse::class)->toResponse($request);
 
-    expect($jsonResponse->getData()->redirect)->toBe(route('dashboard', ['current_team' => $user->personalTeam()->slug]));
+    expect($jsonResponse->getData()->redirect)->toBe(route('dashboard'));
 });
 
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();
 
     $response = $this->post(route('login.store'), [
-        'email' => $user->email,
+        'phone' => $user->phone,
         'password' => 'wrong-password',
     ]);
 
-    $response->assertSessionHasErrorsIn('email');
+    $response->assertSessionHasErrors(['phone']);
 
     $this->assertGuest();
 });
@@ -66,7 +95,7 @@ test('users with two factor enabled are redirected to two factor challenge', fun
     $user = User::factory()->withTwoFactor()->create();
 
     $response = $this->post(route('login.store'), [
-        'email' => $user->email,
+        'phone' => $user->phone,
         'password' => 'password',
     ]);
 

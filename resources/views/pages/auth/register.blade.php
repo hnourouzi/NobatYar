@@ -1,79 +1,63 @@
-<x-layouts::auth :title="__('Register')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Create an account')" :description="__('Enter your details below to create your account')" />
+<x-layouts::auth title="ثبت‌نام">
+    <div class="auth-shell">
+        <div class="text-center">
+            <h1 class="text-2xl font-bold text-gray-900">ساخت حساب</h1>
+            <p class="mt-3 text-sm leading-6 text-gray-500">برای مدیریت نوبت‌ها ثبت‌نام کنید</p>
+        </div>
 
-        <!-- Session Status -->
         <x-auth-session-status class="text-center" :status="session('status')" />
 
-        @if ($teamInvitation)
-            <x-team-invitation-alert :invitation="$teamInvitation" :action="__('Register')" />
-        @endif
-
-        <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
+        <form method="POST" action="{{ route('register.store') }}" class="auth-form">
             @csrf
-            <!-- Name -->
-            <flux:input
+
+            <x-nobatyar.auth-field
+                label="نام"
                 name="name"
-                :label="__('Name')"
-                :value="old('name')"
                 type="text"
+                :value="old('name')"
+                placeholder="نام و نام خانوادگی"
                 required
                 autofocus
                 autocomplete="name"
-                :placeholder="__('Full name')"
             />
 
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
+            <x-nobatyar.auth-field
+                label="شماره تلفن"
+                name="phone"
+                type="tel"
+                :value="old('phone')"
+                placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                 required
-                autocomplete="email"
-                placeholder="email@example.com"
+                autocomplete="tel"
+                dir="ltr"
             />
 
-            <!-- Password -->
-            <flux:input
+            <x-nobatyar.auth-field
+                label="رمز عبور"
                 name="password"
-                :label="__('Password')"
                 type="password"
                 required
                 autocomplete="new-password"
-                :placeholder="__('Password')"
-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
             />
 
-            <!-- Confirm Password -->
-            <flux:input
+            <x-nobatyar.auth-field
+                label="تکرار رمز عبور"
                 name="password_confirmation"
-                :label="__('Confirm password')"
                 type="password"
                 required
                 autocomplete="new-password"
-                :placeholder="__('Confirm password')"
-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
             />
 
-            <div class="flex items-center justify-end">
-                <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
-                    {{ __('Create account') }}
-                </flux:button>
+            <div class="auth-submit">
+                <button type="submit" class="w-full rounded-2xl bg-black py-4 text-base font-medium text-white" data-test="register-user-button">
+                    ثبت‌نام
+                </button>
             </div>
         </form>
 
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Already have an account?') }}</span>
-            <flux:link
-                :href="$teamInvitation ? route('login', ['invitation' => $teamInvitation['code']]) : route('login')"
-                data-test="team-invitation-login-link"
-                wire:navigate
-            >
-                {{ __('Log in') }}
-            </flux:link>
-        </div>
+        <p class="auth-footer text-sm text-gray-500">
+            قبلاً حساب ساخته‌اید؟
+            <a href="{{ route('login') }}" class="font-medium text-black" wire:navigate>ورود</a>
+        </p>
     </div>
 </x-layouts::auth>
