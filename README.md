@@ -65,10 +65,26 @@ npm run build
 php artisan migrate
 ```
 
-The default database connection is SQLite. Make sure the SQLite database file exists if it has not already been created:
+The default database connection is SQLite. Make sure the SQLite database file exists before running migrations.
+
+On Linux/macOS:
 
 ```bash
-` ` `bash
+mkdir -p database
+touch database/database.sqlite
+```
+
+On Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force database | Out-Null
+New-Item -ItemType File -Force database/database.sqlite | Out-Null
+```
+
+Then run the migrations:
+
+```bash
+php artisan migrate
 ```
 
 Set `NATIVEPHP_APP_ID` in your local `.env` to a unique reverse-domain identifier before building the Android app, for example:
