@@ -22,10 +22,6 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(SettingsSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'phone' => '09121234567',
-        ]);
 
         $services = Service::factory()->createMany([
             ['title' => 'Haircut', 'price' => 25.00, 'duration' => 30],
