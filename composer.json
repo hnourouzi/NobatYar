@@ -1,11 +1,14 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/livewire-starter-kit",
+    "name": "hnourouzi/nobatyar",
     "type": "project",
-    "description": "The official Laravel starter kit for Livewire.",
+    "description": "A single-user appointment scheduling application built with Laravel, Livewire, and NativePHP Mobile.",
     "keywords": [
         "laravel",
-        "framework"
+        "livewire",
+        "appointment-scheduling",
+        "nativephp",
+        "nobatyar"
     ],
     "license": "MIT",
     "require": {
