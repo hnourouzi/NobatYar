@@ -104,6 +104,12 @@ class AppointmentService
         return DB::transaction(function () use ($appointment, $data) {
             $totals = $this->calculateTotals->handle($data->serviceIds);
 
+            $this->checkWorkingHours->handle(
+                startTime: $data->startTime,
+                duration: $totals['duration'],
+                date: $data->appointmentDate,
+            );
+            
             $hasConflict = $this->checkTimeConflict->handle(
                 date: (string) $data->appointmentDate,
                 startTime: (string) $data->startTime,

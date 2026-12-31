@@ -19,13 +19,15 @@ class CheckWorkingHours
         $appointmentStart = Carbon::parse($date.' '.$startTime);
         $appointmentEnd = $appointmentStart->copy()->addMinutes($duration);
         $workingStart = Carbon::parse($date.' '.$workingHours['start']);
+        $workingEnd = Carbon::parse($date.' '.$workingHours['end']);
+
         $isWithinWorkingHours =
             $appointmentStart->greaterThanOrEqualTo($workingStart)
-            && $appointmentEnd->lessThanOrEqualTo($workingHours['end']);
+            && $appointmentEnd->lessThanOrEqualTo($workingEnd);
 
         if (!$isWithinWorkingHours) {
             throw ValidationException::withMessages([
-                'startTime' => 'The start time is not within the working hours.',
+                'start_time' => 'The start time is not within the working hours.',
             ]);
         }
     }
