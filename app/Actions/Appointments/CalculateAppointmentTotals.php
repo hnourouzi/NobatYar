@@ -2,11 +2,12 @@
 
 namespace App\Actions\Appointments;
 
-use Illuminate\Support\Facades\DB;
+use App\Models\Service;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Aggregate price and duration for a set of service IDs.
- * 
+ *
  */
 class CalculateAppointmentTotals
 {
@@ -24,13 +25,20 @@ class CalculateAppointmentTotals
                 'duration' => 0,
             ];
         }
+
+        $serviceIds = array_unique($serviceIds);
+
+        $services = Service::query()->whereIn('id', $serviceIds)->where('is_active', true)->get();
+
+        if ($services->count() !== count($serviceIds)) {
+            throw ValidationException::withMessages([
+                'service_ids' => 'One or more selected services are invalid or inactive.',
+            ]);
+        }
+
         return [
-            'price' => DB::table('services')
-                ->whereIn('id', $serviceIds)
-                ->sum('price'),
-            'duration' => DB::table('services')
-                ->whereIn('id', $serviceIds)
-                ->sum('duration'),
+            'price' => $services->sum('price'),
+            'duration' => $services->sum('duration'),
         ];
     }
 }

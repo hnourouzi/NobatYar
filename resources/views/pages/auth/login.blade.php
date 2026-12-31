@@ -43,10 +43,5 @@
                 </button>
             </div>
         </form>
-
-        <p class="auth-footer text-sm text-gray-500">
-            حساب ندارید؟
-            <a href="{{ route('register') }}" class="font-medium text-black" data-test="register-link" wire:navigate>ثبت‌نام</a>
-        </p>
     </div>
 </x-layouts::auth>
