@@ -1,14 +1,14 @@
 <?php
 
-namespace Database\\Seeders;
+namespace Database\Seeders;
 
-use App\\Enums\\AppointmentStatus;
-use App\\Models\\Appointment;
-use App\\Models\\Customer;
-use App\\Models\\Service;
-use Illuminate\\Database\\Console\\Seeds\\WithoutModelEvents;
-use Illuminate\\Database\\Seeder;
-use Illuminate\\Support\\Carbon;
+use App\Enums\AppointmentStatus;
+use App\Models\Appointment;
+use App\Models\Customer;
+use App\Models\Service;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 class DemoSeeder extends Seeder
 {
