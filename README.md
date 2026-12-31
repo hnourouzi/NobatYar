@@ -57,12 +57,11 @@ php artisan key:generate
 
 On Windows PowerShell, use `Copy-Item .env.example .env` instead of `cp`.
 
-Install JavaScript dependencies, build frontend assets, and run migrations:
+Install JavaScript dependencies and build frontend assets:
 
 ```bash
 npm install
 npm run build
-php artisan migrate
 ```
 
 The default database connection is SQLite. Make sure the SQLite database file exists before running migrations.
@@ -81,7 +80,7 @@ New-Item -ItemType Directory -Force database | Out-Null
 New-Item -ItemType File -Force database/database.sqlite | Out-Null
 ```
 
-Then run the migrations:
+Finally, run the migrations:
 
 ```bash
 php artisan migrate
