@@ -86,6 +86,26 @@ Finally, run the migrations:
 php artisan migrate
 ```
 
+
+## Create the initial owner
+
+NobatYar is a single-user application and does not provide public registration. After running the migrations, create the initial owner account with the dedicated Artisan command:
+
+```bash
+php artisan app:create-owner
+```
+
+The command interactively asks for:
+
+- Owner name
+- Phone number
+- Password (entered securely, without echoing it in the terminal)
+- Password confirmation
+
+The password must contain at least 8 characters. The command hashes the password before saving it. It also checks whether a user already exists and will not create another owner if the application already has a user account.
+
+Run this command once for a fresh installation. Do not add owner credentials to seeders, source control, or command-line arguments.
+
 Set `NATIVEPHP_APP_ID` in your local `.env` to a unique reverse-domain identifier before building the Android app, for example:
 
 ```dotenv
