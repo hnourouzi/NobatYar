@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Actions\Appointments\CalculateAppointmentTotals;
 use App\Actions\Appointments\CheckTimeConflict;
+use App\Actions\Appointments\CheckWorkingHours;
 use App\DTOs\Appointments\BookAppointmentData;
 use App\DTOs\Appointments\UpdateAppointmentData;
 use App\Enums\AppointmentStatus;
@@ -27,6 +28,7 @@ class AppointmentService
         private SettingService $settingService,
         private CalculateAppointmentTotals $calculateTotals,
         private CheckTimeConflict $checkTimeConflict,
+        private CheckWorkingHours $checkWorkingHours,
     ) {}
 
     /**
@@ -43,6 +45,12 @@ class AppointmentService
                 );
 
             $totals = $this->calculateTotals->handle($data->serviceIds);
+
+            $this->checkWorkingHours->handle(
+                startTime: $data->startTime,
+                duration: $totals['duration'],
+                date: $data->appointmentDate,
+            );
 
             $hasConflict = $this->checkTimeConflict->handle(
                 date: $data->appointmentDate,
