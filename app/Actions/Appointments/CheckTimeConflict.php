@@ -2,6 +2,7 @@
 
 namespace App\Actions\Appointments;
 
+use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use Illuminate\Support\Carbon;
 
@@ -11,7 +12,8 @@ use Illuminate\Support\Carbon;
 class CheckTimeConflict
 {
     /**
-     * Check if the given date and time range overlaps another appointment (including gap).
+     * Check whether the proposed time range overlaps an active appointment,
+     * including the configured gap on both sides.
      *
      * @param  string  $date  Appointment date (Y-m-d).
      * @param  string  $startTime  Start time (H:i or H:i:s).
@@ -31,16 +33,23 @@ class CheckTimeConflict
 
         $existingAppointments = Appointment::query()
             ->whereDate('appointment_date', $date)
+            ->where('status', '!=', AppointmentStatus::Cancelled->value)
             ->when($excludeAppointmentId, function ($query) use ($excludeAppointmentId): void {
                 $query->where('id', '!=', $excludeAppointmentId);
             })
             ->get(['start_time', 'end_time']);
 
         foreach ($existingAppointments as $appointment) {
-            $existingStart = Carbon::parse($date.' '.$appointment->start_time);
-            $existingEndWithGap = Carbon::parse($date.' '.$appointment->end_time)->addMinutes($gapMinutes);
+            $existingStartWithGap = Carbon::parse($date.' '.$appointment->start_time)
+                ->subMinutes($gapMinutes);
 
-            if ($proposedStart->lt($existingEndWithGap) && $proposedEnd->gt($existingStart)) {
+            $existingEndWithGap = Carbon::parse($date.' '.$appointment->end_time)
+                ->addMinutes($gapMinutes);
+
+            if (
+                $proposedStart->lt($existingEndWithGap)
+                && $proposedEnd->gt($existingStartWithGap)
+            ) {
                 return true;
             }
         }
